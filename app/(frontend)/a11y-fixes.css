@@ -18,11 +18,13 @@ html, body { max-width: 100%; overflow-x: clip; }
 
 /* 2. The fixed ad at the bottom must not cover footer links or the back-to-top button.
       Space at the bottom of the page = ad height + back-to-top button. */
-body { padding-bottom: 210px; }
-.totop { bottom: 135px; right: 16px; }
+/* Leave room for the fixed bottom ad only while that ad is on the page. */
+.totop { right: 16px; }
+body:has(.ad-sticky) { padding-bottom: 210px; }
+body:has(.ad-sticky) .totop { bottom: 135px; }
 @media (max-width: 600px) {
-  body { padding-bottom: 150px; }
-  .totop { bottom: 85px; }
+  body:has(.ad-sticky) { padding-bottom: 150px; }
+  body:has(.ad-sticky) .totop { bottom: 85px; }
 }
 
 /* 3. Text contrast (4.5:1). Only classes that sit on a light background are changed here. */

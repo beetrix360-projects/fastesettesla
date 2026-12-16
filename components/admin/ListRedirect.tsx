@@ -7,5 +7,6 @@ export const CategoriesList = async () => redirect('/dashboard/categories')
 export const AdsList = async () => redirect('/dashboard/ads')
 export const MediaList = async () => redirect('/dashboard/media')
 export const UsersList = async () => redirect('/dashboard/users')
+export const SubscribersList = async () => redirect('/dashboard/subscribers')
 // the admin home too
 export const AdminHome = async () => redirect('/dashboard')

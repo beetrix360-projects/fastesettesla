@@ -1,10 +1,21 @@
-/* Fastest Tesla admin theme: looks like the reference dashboards (sidebar menu, Overview cards, clean tables). */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* Fastest Tesla admin theme: the editor screens (new post, edit post...) look like the /dashboard pages. */
 
 :root {
-  --ft-blue: #2563eb;
-  --ft-blue-hover: #1d4fd8;
+  --ft-blue: #2f7df4;      /* same blue as the dashboard (--blue) */
+  --ft-blue-hover: #1f6ae0;
   --ft-accent: #ff4d00;
   --ft-radius: 10px;
+}
+
+/* ---------- same font and dark palette as the dashboard ---------- */
+html[data-theme] { --font-body: Poppins, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+html[data-theme='dark'] {
+  --theme-elevation-0: #0a0a0a;   /* dashboard --bg   */
+  --theme-elevation-50: #141414;  /* dashboard --card */
+  --theme-elevation-100: #262626; /* dashboard --line */
+  --theme-elevation-150: #333333;
 }
 
 /* ---------- primary buttons ---------- */
@@ -39,7 +50,7 @@
 
 /* ---------- sidebar ---------- */
 .nav {
-  background: var(--theme-elevation-50);
+  background: var(--theme-elevation-0);
   border-right: 1px solid var(--theme-elevation-100);
 }
 .nav__link {
@@ -58,12 +69,34 @@
 .ft-viewsite {
   display: block;
   margin-top: 18px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--theme-elevation-100);
-  color: var(--theme-elevation-700);
+  padding: 10px;
+  text-align: center;
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: 6px;
+  background: #000;
+  color: #fff;
   font-size: 13px;
   text-decoration: none;
-  &:hover { color: var(--ft-blue); }
+  &:hover { filter: brightness(1.2); }
+}
+
+/* ---------- sidebar menu: same as the dashboard ---------- */
+.ft-dnav {
+  margin: 0 0 14px;
+  &__brand {
+    display: flex; align-items: center; gap: 8px; padding: 4px 6px 18px; text-decoration: none;
+    font-size: 20px; color: var(--ft-blue);
+    span { color: var(--theme-text); font-weight: 500; }
+    b { color: var(--ft-blue); font-weight: 700; }
+  }
+  &__label { font-size: 12px; color: var(--theme-elevation-500); padding: 0 8px 8px; }
+  &__link {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 1px 0; border-radius: 6px;
+    font-size: 13.5px; color: var(--theme-text); text-decoration: none;
+    svg { flex: none; }
+    &:hover { background: var(--theme-elevation-50); }
+    &--on, &--on:hover { background: var(--ft-blue); color: #fff; }
+  }
 }
 
 /* ---------- Overview page ---------- */

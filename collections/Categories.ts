@@ -15,7 +15,7 @@ export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: 'Category', plural: 'Categories' },
   admin: {
-    group: 'Menu',
+    group: false,
     useAsTitle: 'name',
     description: 'The 6 main categories. Child categories (Model 3, Model Y, ...) are not listed here.',
     // the list shows only main categories (no parent), so exactly the 6 main ones appear

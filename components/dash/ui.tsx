@@ -12,7 +12,7 @@ const P: Record<string, string> = {
     resize: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7', palette: 'M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3A3.9 3.9 0 0 0 21 10.5C21 6.4 17 3 12 3zM7.5 11h.01M10 7.5h.01M15 7.5h.01',
   code: 'M16 18l6-6-6-6M8 6l-6 6 6 6', desktop: 'M3 4h18v12H3zM8 20h8M12 16v4', tablet: 'M5 2h14v20H5zM11 18h2', mobile: 'M7 2h10v20H7zM11 18h2',
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01', x: 'M18 6L6 18M6 6l12 12', reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5', circle: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 12l3 3 5-6',
-  trash: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', cols: 'M3 4h18v16H3zM9 4v16M15 4v16', up: 'M12 16V4M7 9l5-5 5 5M4 20h16', check: 'M5 12l5 5 9-9',
+  trash: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', cols: 'M3 4h18v16H3zM9 4v16M15 4v16', up: 'M12 16V4M7 9l5-5 5 5M4 20h16', check: 'M5 12l5 5 9-9', mail: 'M3 5h18v14H3zM3 7l9 6 9-6',
 }
 export const I = ({ n, size = 16 }: { n: string; size?: number }) => (
   <svg className="d-i" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[n] || ''} /></svg>

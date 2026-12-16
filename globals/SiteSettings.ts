@@ -13,7 +13,7 @@ const social = (name: string, label: string) => ({
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
-  admin: { group: 'Menu' },
+  admin: { group: false },
   access: { read: () => true, update: isEditor },
   fields: [
     { name: 'siteTitle', type: 'text' },

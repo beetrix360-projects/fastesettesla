@@ -10,7 +10,7 @@ const run = async (fn: () => Promise<any>, path: string): Promise<R> => {
   catch (e: any) { return { ok: false, error: e?.message || 'Something went wrong' } }
 }
 
-export async function deleteDoc(collection: 'posts' | 'ads' | 'media' | 'users', ids: string[]): Promise<R> {
+export async function deleteDoc(collection: 'posts' | 'ads' | 'media' | 'users' | 'subscribers', ids: string[]): Promise<R> {
   const { payload, user } = await requireUser()
   return run(async () => { for (const id of ids) await payload.delete({ collection, id, user, overrideAccess: false }) }, '/dashboard')
 }

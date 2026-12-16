@@ -3,8 +3,23 @@ import { hasRole, isAdmin } from '../lib/access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  admin: { group: 'Menu', useAsTitle: 'email', defaultColumns: ['email', 'name', 'roles'], components: { views: { list: { Component: '/components/admin/ListRedirect#UsersList' } } } },
-  auth: { useAPIKey: true },
+  admin: { group: false, useAsTitle: 'email', defaultColumns: ['email', 'name', 'roles'], components: { views: { list: { Component: '/components/admin/ListRedirect#UsersList' } } } },
+  auth: {
+    useAPIKey: true,
+    forgotPassword: {
+      // The reset link must use the PUBLIC https address, not the address the app sees behind nginx.
+      generateEmailHTML: (args) => {
+        const req = args?.req
+        const env = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
+        const host = req?.headers?.get('x-forwarded-host') || req?.headers?.get('host') || ''
+        const proto = req?.headers?.get('x-forwarded-proto') || 'https'
+        const base = env || (host ? `${proto}://${host}` : '')
+        const link = `${base}/admin/reset/${args?.token}`
+        return `<p>You asked to reset your password for the Fastest Tesla CMS.</p><p><a href="${link}">Choose a new password</a></p><p>If the button does not work, copy this address into your browser:<br>${link}</p><p>If you did not ask for this, you can ignore this email.</p>`
+      },
+      generateEmailSubject: () => 'Reset your Fastest Tesla CMS password',
+    },
+  },
   hooks: {
     beforeValidate: [
       ({ data, operation }) => {

@@ -35,7 +35,7 @@ export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: 'Post', plural: 'Posts' },
   admin: {
-    group: 'Menu',
+    group: false,
     useAsTitle: 'title',
     description: 'Create, edit, schedule, and publish your content.',
     defaultColumns: ['title', '_status', 'author', 'views', 'publishedAt'],

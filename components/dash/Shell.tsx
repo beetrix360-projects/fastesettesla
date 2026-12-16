@@ -3,14 +3,8 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { I } from './ui'
+import { NAV, STAFF_ONLY } from '@/lib/dash-nav'
 
-const NAV: [string, string, string][] = [
-  ['Dashboard', '/dashboard', 'grid'], ['Posts', '/dashboard/posts', 'file'], ['Categories', '/dashboard/categories', 'tag'],
-  ['Ads Manager', '/dashboard/ads', 'mega'], ['Media', '/dashboard/media', 'image'], ['Users', '/dashboard/users', 'users'],
-  ['Permissions', '/dashboard/permissions', 'shield'], ['API Tokens', '/dashboard/tokens', 'key'], ['Settings', '/dashboard/settings', 'cog'],
-]
-
-const STAFF_ONLY = ['/dashboard/ads', '/dashboard/users', '/dashboard/permissions', '/dashboard/settings']
 
 export default function Shell({ children, initial, email, staff }: { children: React.ReactNode; initial: string; email: string; staff: boolean }) {
   const path = usePathname() || ''

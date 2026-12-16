@@ -3,12 +3,14 @@ import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
 import { Ads } from './collections/Ads'
+import { Subscribers } from './collections/Subscribers'
 import { Categories } from './collections/Categories'
 import { SiteSettings } from './globals/SiteSettings'
 
@@ -24,11 +26,11 @@ export default buildConfig({
     components: {
       graphics: { Logo: '/components/admin/Logo#default', Icon: '/components/admin/Icon#default' },
       views: { dashboard: { Component: '/components/admin/ListRedirect#AdminHome' } },
-      beforeNavLinks: ['/components/admin/NavTop#default'],
+      beforeNavLinks: ['/components/admin/DashNav#default'],
       afterNavLinks: ['/components/admin/ViewSite#default'],
     },
   },
-  collections: [Posts, Categories, Media, Users, Ads],
+  collections: [Posts, Categories, Media, Users, Ads, Subscribers],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -38,6 +40,23 @@ export default buildConfig({
   db: mongooseAdapter({
     url: process.env.DATABASE_URI || '',
   }),
+  // Email (password reset). Only switched on when SMTP_HOST is set, so the app still runs before email is connected.
+  // Do NOT set `serverURL` here: Payload would then put that origin in every image URL (the "https://localhost" bug).
+  // The reset link gets its domain from NEXT_PUBLIC_SITE_URL instead (see collections/Users.ts).
+  ...(process.env.SMTP_HOST
+    ? {
+        email: nodemailerAdapter({
+          defaultFromAddress: process.env.EMAIL_FROM || 'no-reply@example.com',
+          defaultFromName: process.env.EMAIL_FROM_NAME || 'Fastest Tesla',
+          transportOptions: {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT || 587),
+            secure: process.env.SMTP_SECURE === '1', // true for port 465
+            auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+          },
+        }),
+      }
+    : {}),
   hooks: {
     // Two requests that write the same thing at the same moment (e.g. two posts with one slug) collide inside MongoDB:
     // either on the unique index (E11000 / code 11000) or as a transaction write conflict (code 112, TransientTransactionError).

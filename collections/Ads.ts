@@ -6,7 +6,7 @@ export const Ads: CollectionConfig = {
   slug: 'ads',
   labels: { singular: 'Ad position', plural: 'Ad positions' },
   admin: {
-    group: 'Menu', useAsTitle: 'name', defaultColumns: ['name', 'page', 'enabled'],
+    group: false, useAsTitle: 'name', defaultColumns: ['name', 'page', 'enabled'],
     components: { beforeListTable: ['/components/admin/AdsTabs#default'], views: { list: { Component: '/components/admin/ListRedirect#AdsList' } } },
   },
   // FIX: read was open to everyone (ad code, click URLs and stats were public at /api/ads).

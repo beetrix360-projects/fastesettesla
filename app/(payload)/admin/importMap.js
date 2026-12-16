@@ -28,10 +28,11 @@ import { MediaList as MediaList_e46740673776419aaa3ee30033faa192 } from '../../.
 import { UsersList as UsersList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
 import { default as default_0cc869cc015ff81803f9586bf401d126 } from '../../../components/admin/AdsTabs'
 import { AdsList as AdsList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
+import { SubscribersList as SubscribersList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { default as default_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { default as default_8fac4e0478deee7386e7954c3e3e90bf } from '../../../components/admin/ViewSite'
-import { default as default_2f3ae1a0bd4134eac1cc981db244ee40 } from '../../../components/admin/NavTop'
+import { default as default_669e37ad13e0c908e1a39c9f87560c96 } from '../../../components/admin/DashNav'
 import { AdminHome as AdminHome_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -67,10 +68,11 @@ export const importMap = {
   "/components/admin/ListRedirect#UsersList": UsersList_e46740673776419aaa3ee30033faa192,
   "/components/admin/AdsTabs#default": default_0cc869cc015ff81803f9586bf401d126,
   "/components/admin/ListRedirect#AdsList": AdsList_e46740673776419aaa3ee30033faa192,
+  "/components/admin/ListRedirect#SubscribersList": SubscribersList_e46740673776419aaa3ee30033faa192,
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#default": default_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/ViewSite#default": default_8fac4e0478deee7386e7954c3e3e90bf,
-  "/components/admin/NavTop#default": default_2f3ae1a0bd4134eac1cc981db244ee40,
+  "/components/admin/DashNav#default": default_669e37ad13e0c908e1a39c9f87560c96,
   "/components/admin/ListRedirect#AdminHome": AdminHome_e46740673776419aaa3ee30033faa192,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
