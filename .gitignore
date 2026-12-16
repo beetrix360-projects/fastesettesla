@@ -51,3 +51,9 @@ __MACOSX/
 ._*
 Thumbs.db
 desktop.ini
+*.zip
+__pycache__/
+test-logs/
+test-results/
+tests/e2e-report/
+tests/e2e-shots/

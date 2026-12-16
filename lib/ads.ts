@@ -49,12 +49,12 @@ export function parseSize(s?: string | null): [number, number] | null {
 }
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-const safeUrl = (u?: string | null) => (/^(https?:\/\/|\/)/i.test(String(u || '').trim()) ? esc(String(u).trim()) : '')
+const safeUrl = (u?: string | null) => (/^(https?:\/\/|\/(?![\/\\]))/i.test(String(u || '').trim()) ? esc(String(u).trim()) : '')
 
 /** For React href/src props (React escapes, so no HTML-escaping here): only http(s) and site-relative URLs pass; anything else becomes ''. */
 export const safeHref = (u?: string | null) => {
   const t = String(u ?? '').trim()
-  return /^(https?:\/\/|\/(?!\/))/i.test(t) ? t : ''
+  return /^(https?:\/\/|\/(?![\/\\]))/i.test(t) ? t : ''
 }
 
 /** The creative as one HTML string: used for the dashboard preview and for code (html) ads in a sandboxed frame. */

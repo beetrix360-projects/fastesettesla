@@ -25,7 +25,7 @@ function Rev({ p, sm, lead }: { p: Post; sm?: boolean; lead?: boolean }) {
   const href = `/post/${p.slug}`;
   return (
     <article className={sm ? "nf sm" : lead ? "nf lead" : "nf"}>
-      <Link href={href} className="thumb" style={bg(p)} aria-label={p.title}>
+      <Link href={href} className="thumb" style={bg(p)} tabIndex={-1} aria-hidden="true">
         <span className="stag">{p.sub ?? p.cat}</span>
         {p.score && <b className="rscore" style={{ "--s": p.score * 10 } as CSSProperties}>{p.score.toFixed(1)}</b>}
       </Link>

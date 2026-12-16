@@ -6,8 +6,9 @@ const call = (fn: any, user: any) => fn({ req: { user } })
 
 describe('rolesOf', () => {
   it('returns saved roles', () => expect(rolesOf(u(['editor']))).toEqual(['editor']))
-  it('legacy users with no roles count as admin', () => { expect(rolesOf(u([]))).toEqual(['admin']); expect(rolesOf(u(undefined))).toEqual(['admin']) })
-  it('non-array roles fall back to admin (review: is this safe?)', () => expect(rolesOf(u('author'))).toEqual(['admin']))
+  it('users with no roles have no permissions', () => { expect(rolesOf(u([]))).toEqual([]); expect(rolesOf(u(undefined))).toEqual([]); expect(rolesOf(u(null))).toEqual([]) })
+  it('non-array roles give no permissions', () => expect(rolesOf(u('author'))).toEqual([]))
+  it('unknown role values are dropped', () => expect(rolesOf(u(['superuser', 'editor']))).toEqual(['editor']))
 })
 describe('hasRole', () => {
   it('false without a user', () => { expect(hasRole(null, 'admin')).toBe(false); expect(hasRole(undefined, 'admin', 'editor', 'author')).toBe(false) })

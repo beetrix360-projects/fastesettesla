@@ -49,6 +49,7 @@ export default async function Home() {
   const trending = merge(featured.slice(0, 2), trendingPosts, 5);
   return (
     <>
+      <h1 style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>Fastest Tesla - news, reviews and racing</h1>
       <div className="wrap"><AdSlot id="top-leaderboard" variant="wide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" /></div>
       <Hero posts={hero} />
       <div className="wrap main m1">
@@ -66,7 +67,7 @@ export default async function Home() {
               <article key={p.slug}>
                 <Link href={`/post/${p.slug}`} className="thumb" style={bg(p)} aria-label={p.title} />
                 <small><b>{p.cat}</b> - {p.date}</small>
-                <h4><Link href={`/post/${p.slug}`}>{p.title}</Link></h4>
+                <h4 aria-level={3}><Link href={`/post/${p.slug}`}>{p.title}</Link></h4>
               </article>
             ))}
           </div>
@@ -75,7 +76,7 @@ export default async function Home() {
           <NewsBlock id="news" title="Latest News" posts={allP} lead={newsL} tabData={tabs} />
           <AdSlot id="home-native-2" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />
         </div>
-        <StickyAside>
+        <StickyAside label="Featured and trending">
           <FeatureSlider posts={featSlides} />
           <AdSlot id="home-native-3" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" className="ad-aside" />
           <div className="trend">
@@ -103,7 +104,7 @@ export default async function Home() {
           <Feed posts={posts} lead={feedL} page2={feedPage2} page3={feedPage3} page4={feedPage4} page5={feedPage5} />
           <AdSlot id="home-native-5" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />
         </div>
-        <StickyAside>
+        <StickyAside label="Popular posts">
           <AdSlot id="sidebar-sticky" variant="box" className="ad-aside" src="/images/ads/sample-300x600.png" alt="News & Magazine WordPress theme" />
           <Sidebar posts={popularLead} />
         </StickyAside>

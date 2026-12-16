@@ -1,0 +1,96 @@
+/* ---- Added for accessibility / layout test failures. Loaded after globals.css. ---- */
+
+/* 1. Sideways scroll: nothing may push the page wider than the screen */
+html, body { max-width: 100%; overflow-x: clip; }
+.hdr-in { max-width: 100%; min-width: 0; }
+.hdr-in .logo { flex-shrink: 0; }
+.hdr-in .nav { min-width: 0; }
+.tools { flex-shrink: 0; }
+@media (min-width: 901px) and (max-width: 1500px) {
+  .nav > a, .nav .dd > span { padding-inline: 9px; font-size: 13px; }
+  .tools .lg { padding-inline: 12px; }
+}
+@media (max-width: 480px) {
+  .hdr-in { padding-inline: 10px; gap: 6px; }
+  .tools { gap: 4px; }
+  .tools .lg { padding-inline: 8px; }
+}
+
+/* 2. The fixed ad at the bottom must not cover footer links or the back-to-top button.
+      Space at the bottom of the page = ad height + back-to-top button. */
+body { padding-bottom: 210px; }
+.totop { bottom: 135px; right: 16px; }
+@media (max-width: 600px) {
+  body { padding-bottom: 150px; }
+  .totop { bottom: 85px; }
+}
+
+/* 3. Text contrast (4.5:1). Only classes that sit on a light background are changed here. */
+.ad-label, .crumbs a, article small b { color: #4b5563; }
+
+/* 4. Skip link: hidden until it gets keyboard focus */
+.skip-link {
+  position: absolute; left: 8px; top: -60px; z-index: 10000;
+  background: #000; color: #fff; padding: 10px 14px; border-radius: 6px; text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+/* Visually hidden text for screen readers */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* 5. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 6. Contrast. The bright orange (#ff5a1f) is only 3:1 on white, so TEXT on light backgrounds gets a darker orange
+      (#c2410c = 5.2:1 on white, 4.6:1 on the page grey) and grey text gets a darker grey (#5b6b7a = 5.2:1).
+      Dark areas (hero, video bands, footer, image captions) keep their original colours. */
+:root { --acc-t: #c2410c; --mut-t: #5b6b7a; }
+
+/* small grey meta lines on light cards */
+.nf .nmeta, .nl .nmeta, .rr .nmeta, .arel-grid .nmeta { color: var(--mut-t); }
+.nf .nmeta b, .nl .nmeta b, .rr .nmeta b, .arel-grid .nmeta b { color: var(--acc-t); }
+.sf .nmeta { color: #9aa6b1; }          /* footer is dark: keep as it was */
+.sf .nmeta b { color: var(--acc); }
+
+.trio small b, .apn small { color: var(--acc-t); }
+.cat-meta { color: var(--mut-t); }
+
+/* article header (light version only; dark video/gallery bands have their own, more specific colours) */
+.crumbs { color: var(--mut-t); }
+.crumbs em { color: var(--acc-t); }
+.vcenter .crumbs em, .vgal .crumbs em, .vcrumbs .crumbs em { color: var(--acc); }
+.art-by, .art-by .cm { color: var(--mut-t); }
+.art-by b { color: var(--acc-t); }
+.art-by .cm i { background: var(--acc-t); }
+
+/* category page */
+.cat-head span { color: var(--acc-t); }
+.cat-tag { background: var(--acc-t); }
+
+/* 7. Native ad label and article tag links */
+.ad-native__t small { color: #5b6b7a; }
+.atags a { color: #4b5563; }
+
+/* 8. Trending list meta and buttons */
+.trend small { color: #5b6b7a; }
+.trend small b { color: #c2410c; }
+.btn { background: #c2410c; color: #fff; }
+
+/* 8. Trending list meta and buttons */
+.trend small { color: #5b6b7a; }
+.trend small b { color: #c2410c; }
+.btn { background: #c2410c; color: #fff; }
+
+/* 9. Last home page contrast failures */
+#reviews .bh .tabs > .on, #racing .bh .tabs > .on { color: #c2410c; }
+.pagerow > span { color: #5b6b7a; }
+.x:has(> span):has(> b) { background: #2563eb !important; }

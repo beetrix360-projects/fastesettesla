@@ -1,8 +1,9 @@
 import type { Access } from 'payload'
 
-// Roles used by the dashboard "Permissions" page. A user with no roles saved (created before roles existed) counts as admin.
+// Roles used by the dashboard "Permissions" page. A user with no valid roles has NO permissions (never an implicit admin).
 export type Role = 'admin' | 'editor' | 'author'
-export const rolesOf = (user: any): Role[] => (Array.isArray(user?.roles) && user.roles.length ? user.roles : ['admin'])
+const VALID: Role[] = ['admin', 'editor', 'author']
+export const rolesOf = (user: any): Role[] => (Array.isArray(user?.roles) ? user.roles.filter((r: unknown): r is Role => VALID.includes(r as Role)) : [])
 export const hasRole = (user: any, ...allowed: Role[]) => !!user && rolesOf(user).some((r) => allowed.includes(r))
 
 export const isAdmin: Access = ({ req: { user } }) => hasRole(user, 'admin')

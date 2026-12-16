@@ -51,7 +51,7 @@ export default function Header({ tree }: { tree: Parent[] }) {
       <header className={`hdr${stuck ? " stuck" : ""}${hide && !open && !search ? " hide" : ""}`}>
         <div className="hdr-in">
           <Link href="/" className="logo"><span>Fastest</span>Tesla</Link>
-          <nav className={`nav${open ? " open" : ""}${shut ? " shut" : ""}`} onMouseLeave={() => setShut(false)}>
+          <nav aria-label="Main" className={`nav${open ? " open" : ""}${shut ? " shut" : ""}`} onMouseLeave={() => setShut(false)}>
             {nav.map((n) =>
               n.items ? (
                 <div className="dd" key={n.label}>
@@ -67,7 +67,7 @@ export default function Header({ tree }: { tree: Parent[] }) {
             <button className="ico" onClick={() => setSearch(!search)} aria-label="Search"><SearchIcon /></button>
             <button className="lg" onClick={() => setLogin(true)}><UserIcon /> Login</button>
           </div>
-          <button className="burger" onClick={() => setOpen(!open)} aria-label="Toggle menu">☰</button>
+          <button className="burger" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>☰</button>
         </div>
         {search && (
           <div className="sbar"><input autoFocus type="search" placeholder="Search stories" aria-label="Search stories" /></div>
@@ -75,7 +75,7 @@ export default function Header({ tree }: { tree: Parent[] }) {
       </header>
       {login && (
         <div className="modal" onClick={() => setLogin(false)}>
-          <div className="box" onClick={(e) => e.stopPropagation()}>
+          <div className="box" role="dialog" aria-modal="true" aria-label="Log in" onClick={(e) => e.stopPropagation()}>
             <h3>Log in</h3>
             <label>Email or username<input type="text" /></label>
             <label>Password<input type="password" /></label>

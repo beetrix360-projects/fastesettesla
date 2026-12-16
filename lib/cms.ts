@@ -42,7 +42,7 @@ const mediaUrl = (m: CmsPost["heroImage"]): { url?: string; alt?: string } => {
   return { url: md.url ?? undefined, alt: md.alt };
 };
 
-export type CmsListPost = Post & { featured?: boolean };
+export type CmsListPost = Post & { featured?: boolean; iso?: string };
 
 function toPost(d: CmsPost): CmsListPost {
   const url = mediaUrl(d.heroImage).url ?? fallbackFor(d.slug);
@@ -56,22 +56,26 @@ function toPost(d: CmsPost): CmsListPost {
     author: d.author ?? "Staff Writer",
     image: url,
     thumb: url,
+    iso: d.publishedAt ?? d.createdAt,
     ...(d.featured ? { featured: true } : {}),
     ...(d.isVideo ? { video: true } : {}),
     ...(typeof d.score === "number" ? { score: d.score } : {}),
   };
 }
 
-async function find(where: Record<string, unknown>, limit: number) {
+// Lists only need title/excerpt/image, not the article body, so `full` is false unless one whole article is being read.
+// (Loading every body made the homepage download megabytes from the database on each visit.)
+async function find(where: Record<string, unknown>, limit: number, full = false) {
   const payload = await getPayload({ config });
   return payload.find({
     collection: "posts",
-    where: { _status: { equals: "published" }, ...where },
+    where: { _status: { equals: "published" }, ...where, or: [{ publishedAt: { less_than_equal: new Date().toISOString() } }, { publishedAt: { exists: false } }] }, // future publish date = scheduled, not live yet
     sort: "-publishedAt",
     limit,
     depth: 1,
     draft: false,
     overrideAccess: false, // behave like the public: published posts only
+    ...(full ? {} : { select: { content: false } as never }),
   });
 }
 
@@ -112,6 +116,22 @@ export async function getCmsPostsByCategory(category: string | string[], limit =
   } catch (e) {
     console.error("[cms] could not load category:", e);
     return [];
+  }
+}
+
+/** One page of a category's published posts (newest first) + how many pages there are. Never throws. */
+export async function getCmsCategoryPage(category: string | string[], page = 1, limit = 30): Promise<{ posts: CmsListPost[]; totalPages: number }> {
+  try {
+    const payload = await getPayload({ config });
+    const r = await payload.find({
+      collection: "posts",
+      where: { _status: { equals: "published" }, category: { in: Array.isArray(category) ? category : [category] }, or: [{ publishedAt: { less_than_equal: new Date().toISOString() } }, { publishedAt: { exists: false } }] },
+      sort: "-publishedAt", limit, page, depth: 1, draft: false, overrideAccess: false, select: { content: false } as never,
+    });
+    return { posts: r.docs.map(toPost), totalPages: r.totalPages || 1 };
+  } catch (e) {
+    console.error("[cms] could not load category page:", e);
+    return { posts: [], totalPages: 1 };
   }
 }
 
@@ -171,7 +191,7 @@ function toBlocks(root: unknown): Block[] {
 const crumbsFor = (cat: string, tree: Parent[]): [string, string][] => {
   const par = parentIn(tree, cat);
   if (!par) return [["News", "/#news"]];
-  const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const slug = (n: string) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return par.name === cat ? [[par.name, `/category/${par.slug}`]] : [[par.name, `/category/${par.slug}`], [cat, `/category/${slug(cat)}`]];
 };
 const teaser = (p: Post): Teaser => ({ slug: p.slug, title: p.title, cat: p.cat, date: p.date, image: p.image ?? fallbackFor(p.slug) });
@@ -181,7 +201,7 @@ export async function getCmsArticle(slug: string, extras: Post[]): Promise<{ pos
   let doc: CmsPost | undefined;
   let others: Post[] = [];
   try {
-    doc = (await find({ slug: { equals: slug } }, 1)).docs[0];
+    doc = (await find({ slug: { equals: slug } }, 1, true)).docs[0];
     if (!doc) return null;
     others = (await find({ slug: { not_equals: slug } }, 6)).docs.map(toPost);
   } catch (e) {

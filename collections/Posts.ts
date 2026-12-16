@@ -1,5 +1,5 @@
-import type { CollectionConfig, FieldHook } from 'payload'
-import { isEditor, isStaff } from '../lib/access'
+import { APIError, type CollectionConfig, type FieldHook } from 'payload'
+import { hasRole, isEditor, isStaff } from '../lib/access'
 
 // The category tree (main categories + child categories) lives in lib/categories.ts
 import { ALL_CATEGORY_NAMES } from '../lib/categories'
@@ -13,6 +13,24 @@ const makeSlug: FieldHook = ({ value, data }) => {
   return typeof v === 'string' ? slugify(v) : value
 }
 
+// Lexical JSON must be a tree of objects whose `children` are arrays, at most MAX_DEPTH levels deep (checked without recursion).
+const MAX_DEPTH = 40
+function lexicalProblem(root: unknown): string | null {
+  const top = (root as any)?.root
+  if (!top || typeof top !== 'object') return 'content must be rich text'
+  const stack: [any, number][] = [[top, 1]]
+  while (stack.length) {
+    const [node, depth] = stack.pop()!
+    if (!node || typeof node !== 'object' || Array.isArray(node)) return 'content has an invalid node'
+    if (depth > MAX_DEPTH) return 'content is nested too deeply'
+    if (node.children !== undefined) {
+      if (!Array.isArray(node.children)) return 'content has an invalid children list'
+      for (const c of node.children) stack.push([c, depth + 1])
+    }
+  }
+  return null
+}
+
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: 'Post', plural: 'Posts' },
@@ -24,16 +42,41 @@ export const Posts: CollectionConfig = {
     listSearchableFields: ['title', 'slug', 'author'],
     components: { views: { list: { Component: '/components/admin/ListRedirect#PostsList' } } },
   },
+  hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        const c = data?.content
+        if (c && typeof c === 'object') {
+          const problem = lexicalProblem(c)
+          if (problem) throw new APIError(problem, 400, undefined, true)
+        }
+        return data
+      },
+    ],
+  },
   // Draft / Publish buttons. Only published posts are shown on the website.
   versions: { drafts: true },
   access: {
     create: isStaff,
-    update: isStaff,
+    // admins/editors edit any post; authors only posts they created
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (hasRole(user, 'admin', 'editor')) return true
+      return hasRole(user, 'author') ? { createdBy: { equals: user.id } } : false
+    },
     delete: isEditor,
     read: ({ req: { user } }) => (user ? true : { _status: { equals: 'published' } }),
   },
   defaultSort: '-publishedAt',
   fields: [
+    {
+      name: 'createdBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { hidden: true, readOnly: true },
+      access: { update: () => false },
+      hooks: { beforeChange: [({ value, operation, req }) => (operation === 'create' && req.user ? req.user.id : value)] },
+    },
     { name: 'title', type: 'text', required: true },
     {
       name: 'slug',

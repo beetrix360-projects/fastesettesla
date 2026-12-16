@@ -1,10 +1,22 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 import { hasRole, isAdmin } from '../lib/access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: { group: 'Menu', useAsTitle: 'email', defaultColumns: ['email', 'name', 'roles'], components: { views: { list: { Component: '/components/admin/ListRedirect#UsersList' } } } },
   auth: { useAPIKey: true },
+  hooks: {
+    beforeValidate: [
+      ({ data, operation }) => {
+        const pw = data?.password
+        if ((typeof pw === 'string' && pw.length > 0) || operation === 'create') {
+          const weak = typeof pw !== 'string' || pw.length < 10 || !/[a-z]/i.test(pw) || !/\d/.test(pw) || ['password', '12345678'].includes(pw.toLowerCase())
+          if (weak) throw new APIError('Password must be at least 10 characters and contain letters and a number.', 400, undefined, true)
+        }
+        return data
+      },
+    ],
+  },
   access: {
     read: ({ req: { user } }) => !!user,
     create: isAdmin,

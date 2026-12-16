@@ -15,7 +15,7 @@ import type { Article as ArticleData, Block, Teaser } from "@/data/articles";
 // Anything else (javascript:, data:, vbscript:, ...) is shown as plain text instead of a clickable link.
 const safeLink = (h: string) => {
   const t = h.trim();
-  return /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(t) ? t : null;
+  return /^(https?:\/\/|mailto:|\/(?![\/\\])|#)/i.test(t) ? t : null;
 };
 
 // **bold** and [text](href) inside a string
@@ -63,7 +63,7 @@ function render(b: Block, k: number) {
         </figure>
       );
     case "newsletter":
-      return <Shadow key={k} className="anews"><h4>{b.title}</h4><NewsletterForm className="nlf nf-art" /></Shadow>;
+      return <Shadow key={k} className="anews"><h4 aria-level={3}>{b.title}</h4><NewsletterForm className="nlf nf-art" /></Shadow>;
   }
 }
 
@@ -203,7 +203,7 @@ export default function Article({ post, a }: { post: Post; a: ArticleData }) {
                 <div className="aauth-row">
                   <img src={a.avatar} alt={a.author} />
                   <div>
-                    <div className="aauth-top"><h4><span>{a.author}</span></h4><span className="aauth-soc"><i>f</i><i>X</i><i>S</i><i>P</i></span></div>
+                    <div className="aauth-top"><h4 aria-level={3}><span>{a.author}</span></h4><span className="aauth-soc"><i>f</i><i>X</i><i>S</i><i>P</i></span></div>
                     <p>{a.bio}</p>
                   </div>
                 </div>

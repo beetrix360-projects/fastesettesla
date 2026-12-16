@@ -29,11 +29,18 @@ export default function ShareBar({ className }: { className: string }) {
   };
 
   return (
-    <div className={className} aria-label="Share">
+    <div className={className} role="group" aria-label="Share this article">
       {NETS.map(([g, l, make]) => (
-        <button key={l} type="button" aria-label={`Share on ${l}`} onClick={() => open(make)}>{g}</button>
+        // The icon letter is decorative; the readable name is the hidden text, so no aria-label mismatch.
+        <button key={l} type="button" onClick={() => open(make)}>
+          <span aria-hidden="true">{g}</span>
+          <span className="sr-only">Share on {l}</span>
+        </button>
       ))}
-      <button type="button" aria-label="More sharing options" onClick={more}>+</button>
+      <button type="button" onClick={more}>
+        <span aria-hidden="true">+</span>
+        <span className="sr-only">More sharing options</span>
+      </button>
       <span className="share-msg" role="status">{msg}</span>
     </div>
   );

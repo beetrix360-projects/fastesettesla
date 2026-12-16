@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { findIn } from "@/lib/categories";
 import { allPosts } from "@/data/posts";
 import type { Post } from "@/data/posts";
-import { getCmsPostsByCategory, getCategoryTree } from "@/lib/cms";
+import { getCmsCategoryPage, getCategoryTree } from "@/lib/cms";
 import { Fragment } from "react";
 import AdSlot from "@/components/AdSlot";
 
@@ -30,15 +30,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: cat ? `${cat.name} - Fastest Tesla` : "Category - Fastest Tesla", description: cat?.desc };
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {
   const cat = findIn(await getCategoryTree(), (await params).slug);
+  const pageNo = Math.max(1, Math.min(1000, parseInt((await searchParams).page ?? "1", 10) || 1));
   if (!cat) notFound();
   const name = cat.name;
 
   // database posts first, then built-in demo posts of the same category; the same story never twice
-  const cms = await getCmsPostsByCategory(cat.names);
+  const { posts: cms, totalPages } = await getCmsCategoryPage(cat.names, pageNo, 30);
   const seen = new Set<string>();
-  const posts: Post[] = [...cms, ...allPosts.filter((p) => !p.demo && cat.names.includes(p.cat))].filter((p) => !seen.has(p.slug) && !!seen.add(p.slug));
+  const posts: Post[] = [...cms, ...(pageNo === 1 ? allPosts.filter((p) => !p.demo && cat.names.includes(p.cat)) : [])].filter((p) => !seen.has(p.slug) && !!seen.add(p.slug));
 
   // sidebar: popular posts from other categories; never a story or a picture that is already in the list on the left
   const usedStory = new Set(posts.map((p) => p.slug));
@@ -90,6 +91,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
             </article>
             </Fragment>
           ))}
+          {totalPages > 1 && (
+            <nav className="cat-pager" aria-label="Pages" style={{ display: "flex", gap: 16, justifyContent: "center", margin: "24px 0" }}>
+              {pageNo > 1 && <Link href={pageNo === 2 ? `/category/${cat.slug}` : `/category/${cat.slug}?page=${pageNo - 1}`} rel="prev">← Newer posts</Link>}
+              <span>Page {pageNo} of {totalPages}</span>
+              {pageNo < totalPages && <Link href={`/category/${cat.slug}?page=${pageNo + 1}`} rel="next">Older posts →</Link>}
+            </nav>
+          )}
         </div>
 
         <aside className="cat-side">

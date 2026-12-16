@@ -51,3 +51,13 @@ Tick each box. Test on desktop (≥1200px), tablet (768px) and phone (375px) usi
 - [ ] `PAYLOAD_SECRET` is long and random; seed password changed; `.env` not committed/shared; Atlas IP allow-list tightened
 - [ ] HTTPS, security headers (CSP, X-Frame-Options, nosniff, Referrer-Policy) configured
 - [ ] Backups of MongoDB and `media/` (uploads live on local disk – lost on redeploy unless persistent storage/S3 is used)
+
+
+## Added: things only a browser can confirm
+- [ ] Permissions page: untick every role for a test user and save. Expected: refused. (Today that user becomes a full admin.)
+- [ ] Open an article that contains a link written as `[x](/\\evil.example)`: hover shows the real target; it must not leave the site.
+- [ ] Share an article URL in WhatsApp/LinkedIn/X: a preview card with title + image should appear (needs Open Graph tags).
+- [ ] Google Search Console -> URL Inspection on an article: canonical, title and description should be the article's own.
+- [ ] Lighthouse (Chrome DevTools) on `/` and an article on a **production build**: record Performance, SEO, Accessibility; goal >= 90 each.
+- [ ] Keyboard only: Tab through the header menu, slider and article; every control reachable, focus visible.
+- [ ] Set a post's publish date to tomorrow in /admin and publish: it should NOT be visible yet.

@@ -41,7 +41,7 @@ export default function NewsBlock({ id, title, posts, lead, tabData }: { id: str
       <div className="ngrid">
         {top.map((p) => (
           <article className="nf" key={p.slug}>
-            <Link href={`/post/${p.slug}`} className="thumb" style={bg(p)} aria-label={p.title}>
+            <Link href={`/post/${p.slug}`} className="thumb" style={bg(p)} tabIndex={-1} aria-hidden="true">
               <span className="stag">{(p.sub ?? p.cat).split(" ")[0]}</span>
             </Link>
             <div className="nmeta"><b>{p.author ?? "Staff Writer"}</b> - {p.date}</div>

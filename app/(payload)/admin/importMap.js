@@ -22,19 +22,18 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { PostsList as PostsList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
+import { CategoriesList as CategoriesList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
+import { MediaList as MediaList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
+import { UsersList as UsersList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
 import { default as default_0cc869cc015ff81803f9586bf401d126 } from '../../../components/admin/AdsTabs'
+import { AdsList as AdsList_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { default as default_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { default as default_8fac4e0478deee7386e7954c3e3e90bf } from '../../../components/admin/ViewSite'
 import { default as default_2f3ae1a0bd4134eac1cc981db244ee40 } from '../../../components/admin/NavTop'
-import { default as default_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
+import { AdminHome as AdminHome_e46740673776419aaa3ee30033faa192 } from '../../../components/admin/ListRedirect'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
-import { PostsList as PostsList_lr } from '../../../components/admin/ListRedirect'
-import { CategoriesList as CategoriesList_lr } from '../../../components/admin/ListRedirect'
-import { AdsList as AdsList_lr } from '../../../components/admin/ListRedirect'
-import { MediaList as MediaList_lr } from '../../../components/admin/ListRedirect'
-import { UsersList as UsersList_lr } from '../../../components/admin/ListRedirect'
-import { AdminHome as AdminHome_lr } from '../../../components/admin/ListRedirect'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -62,17 +61,16 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/ListRedirect#PostsList": PostsList_e46740673776419aaa3ee30033faa192,
+  "/components/admin/ListRedirect#CategoriesList": CategoriesList_e46740673776419aaa3ee30033faa192,
+  "/components/admin/ListRedirect#MediaList": MediaList_e46740673776419aaa3ee30033faa192,
+  "/components/admin/ListRedirect#UsersList": UsersList_e46740673776419aaa3ee30033faa192,
   "/components/admin/AdsTabs#default": default_0cc869cc015ff81803f9586bf401d126,
+  "/components/admin/ListRedirect#AdsList": AdsList_e46740673776419aaa3ee30033faa192,
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#default": default_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/ViewSite#default": default_8fac4e0478deee7386e7954c3e3e90bf,
   "/components/admin/NavTop#default": default_2f3ae1a0bd4134eac1cc981db244ee40,
-  "/components/admin/Dashboard#default": default_16b88e9b8c48e393fa86591406efd08f,
-  "/components/admin/ListRedirect#PostsList": PostsList_lr,
-  "/components/admin/ListRedirect#CategoriesList": CategoriesList_lr,
-  "/components/admin/ListRedirect#AdsList": AdsList_lr,
-  "/components/admin/ListRedirect#MediaList": MediaList_lr,
-  "/components/admin/ListRedirect#UsersList": UsersList_lr,
-  "/components/admin/ListRedirect#AdminHome": AdminHome_lr,
+  "/components/admin/ListRedirect#AdminHome": AdminHome_e46740673776419aaa3ee30033faa192,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

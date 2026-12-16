@@ -37,8 +37,12 @@ export async function POST(req: Request) {
   const field = FIELD[String(body?.event)]
   if (!slotId || !field) return Response.json({ ok: false }, { status: 400 })
 
-  // NOTE: x-forwarded-for can be faked unless the server sits behind a trusted proxy (Vercel, Nginx). In production use the proxy's real-IP header.
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local'
+  // x-forwarded-for is client-controlled unless a trusted proxy sets it, so it is only used where we know one does:
+  //  - on Vercel: its own real-IP header (the platform overwrites anything the client sends)
+  //  - behind your own proxy: set TRUST_PROXY=1 and the LAST x-forwarded-for entry (added by that proxy) is used
+  //  - otherwise every visitor shares one bucket (safe, but strict: 10 events/min per slot for the whole site)
+  const xff = (req.headers.get('x-forwarded-for') || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const ip = process.env.VERCEL ? req.headers.get('x-real-ip') || xff[xff.length - 1] || 'local' : process.env.TRUST_PROXY === '1' ? xff[xff.length - 1] || 'local' : 'local'
   if (limited(`${ip}|${slotId}|${body.event}`)) return Response.json({ ok: false }, { status: 429 })
 
   try {

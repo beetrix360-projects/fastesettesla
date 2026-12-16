@@ -38,5 +38,23 @@ export default buildConfig({
   db: mongooseAdapter({
     url: process.env.DATABASE_URI || '',
   }),
+  hooks: {
+    // Two requests that write the same thing at the same moment (e.g. two posts with one slug) collide inside MongoDB:
+    // either on the unique index (E11000 / code 11000) or as a transaction write conflict (code 112, TransientTransactionError).
+    // Without this the loser gets a generic 500. Answer with a clean 4xx instead.
+    afterError: [
+      ({ error }) => {
+        const e = error as { code?: number; message?: string; errorLabels?: string[]; cause?: { code?: number; message?: string } }
+        const code = e?.code ?? e?.cause?.code
+        const text = `${e?.message ?? ''} ${e?.cause?.message ?? ''}`
+        if (code === 11000 || /E11000|duplicate key/i.test(text)) {
+          return { response: { errors: [{ message: 'That value already exists. It must be unique.' }] }, status: 400 }
+        }
+        if (code === 112 || e?.errorLabels?.includes('TransientTransactionError') || /write ?conflict/i.test(text)) {
+          return { response: { errors: [{ message: 'Another change to the same item was in progress. Please try again.' }] }, status: 409 }
+        }
+      },
+    ],
+  },
   sharp,
 })

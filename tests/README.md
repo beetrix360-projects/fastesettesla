@@ -1,6 +1,6 @@
 # Fastest Tesla – tests
 
-Three layers, each runnable on its own.
+Three layers, each runnable on its own. **Quickest way to run everything: `bash tests/run_all.sh` (see "One-command run" below).**
 
 | Layer | Where | Needs | Run |
 |---|---|---|---|
@@ -50,10 +50,39 @@ user in the test DB; without it the tests stop with an explanation, unless you m
 | test_07_ads_site | ad rendering, sandbox, global/per-ad/per-article switches, URL & CSS injection, schema limits |
 | test_08_media | uploads, file-type/size limits, path traversal, read-only fields |
 | test_09_tokens_settings | API keys, revoke, settings validation |
+| test_10_hardening | empty/null roles, post ownership between authors, password strength, cookies/CORS/CSRF, session logout, GraphQL, XFF rate-limit bypass |
+| test_11_content_robustness | malformed rich text, 16-variant link filter, scheduled/unpublish/delete, 65-post category pagination, concurrency, HTML escaping (site + dashboard), breadcrumbs |
+| test_12_seo_a11y | titles, descriptions, canonical, Open Graph, JSON-LD, robots.txt, sitemap, noindex, h1, alt text, 120-page link crawl |
+| test_13_performance | latency, 20-parallel load, mixed read/write load, compression, caching, image weight, REST limits |
 
-Unit: `ads` (size parsing, URL/HTML escaping, clamping), `access` (role logic), `categories` (tree integrity, lookups).
+Unit: `security-and-fuzz` (URL allow-list matrix, least-privilege roles, 3000-case deterministic fuzz of the ad sanitisers), `ads` (size parsing, URL/HTML escaping, clamping), `access` (role logic), `categories` (tree integrity, lookups).
 
 ## Reading results
 `PASS` / `FAIL` lines; a FAIL with the text "SECURITY" is a vulnerability, others are functional gaps. Tests that currently FAIL
 document known issues – they should turn green after you fix them. Exit code is non-zero if anything fails (CI friendly).
 After a run, delete the test data: it is stamped with the run's unix time (`...<timestamp>@t.io`, titles ending in the same number).
+
+
+## One-command run
+```bash
+# 1. a throwaway MongoDB (pick one)
+docker run -d --name ft-mongo -p 27017:27017 mongo:7                       # Docker
+#   or macOS Homebrew:  brew tap mongodb/brew && brew install mongodb-community && brew services start mongodb-community
+#   or a separate free Atlas database/cluster used ONLY for tests
+
+# 2. once
+npm install && pip install pymongo
+
+# 3. every time
+export DATABASE_URI="mongodb://127.0.0.1:27017/ft-test"     # the name MUST contain "test" or the script refuses to run
+bash tests/run_all.sh              # unit + seed + build + start server + all API modules + stop server
+bash tests/run_all.sh unit         # unit tests only, no database
+bash tests/run_all.sh api seo      # only API modules whose file name contains "seo"
+SKIP_BUILD=1 SKIP_SEED=1 bash tests/run_all.sh api   # re-run quickly after a first full run
+```
+Windows: run it from WSL or Git Bash. `helpers.py` also refuses any BASE that is not localhost unless `ALLOW_REMOTE=1`.
+
+## Result levels
+`PASS` / `FAIL` (real problem, non-zero exit) / `WARN` (best-practice advice, never fails the run).
+Tests assert the **correct** behaviour, so a FAIL stays red until the code is fixed. Known reds at the time of writing are listed in `TEST_REPORT.md`.
+When you fix "empty roles = admin" also update `tests/unit/access.test.ts`, which currently asserts the old behaviour.

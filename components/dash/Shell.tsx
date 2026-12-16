@@ -10,7 +10,9 @@ const NAV: [string, string, string][] = [
   ['Permissions', '/dashboard/permissions', 'shield'], ['API Tokens', '/dashboard/tokens', 'key'], ['Settings', '/dashboard/settings', 'cog'],
 ]
 
-export default function Shell({ children, initial, email }: { children: React.ReactNode; initial: string; email: string }) {
+const STAFF_ONLY = ['/dashboard/ads', '/dashboard/users', '/dashboard/permissions', '/dashboard/settings']
+
+export default function Shell({ children, initial, email, staff }: { children: React.ReactNode; initial: string; email: string; staff: boolean }) {
   const path = usePathname() || ''
   const router = useRouter()
   const [closed, setClosed] = useState(false)
@@ -22,7 +24,7 @@ export default function Shell({ children, initial, email }: { children: React.Re
         <Link href="/dashboard" className="d-brand"><I n="bolt" /> <span><b>Fastest</b>Tesla</span></Link>
         <div className="d-menu-label">Menu</div>
         <nav>
-          {NAV.map(([label, href, icon]) => (
+          {NAV.filter(([, href]) => staff || STAFF_ONLY.includes(href) === false).map(([label, href, icon]) => (
             <Link key={href} href={href} className={on(href) ? 'd-nav d-nav--on' : 'd-nav'}><I n={icon} />{label}</Link>
           ))}
         </nav>
@@ -39,7 +41,7 @@ export default function Shell({ children, initial, email }: { children: React.Re
             {menu && (
               <div className="d-pop" onMouseLeave={() => setMenu(false)}>
                 <small>{email}</small>
-                <a href="/admin/account">Account</a><a href="/admin/logout">Log out</a>
+                <a href="/dashboard/account">Account</a><a href="/admin/logout">Log out</a>
               </div>
             )}
           </div>
