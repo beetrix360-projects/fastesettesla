@@ -5,6 +5,8 @@
 :root {
   --ft-blue: #2f7df4;      /* same blue as the dashboard (--blue) */
   --ft-blue-hover: #1f6ae0;
+  --ft-blue-btn: #2563eb;        /* white text on this passes WCAG AA (about 5.2:1) */
+  --ft-blue-btn-hover: #1d4ed8;
   --ft-accent: #ff4d00;
   --ft-radius: 10px;
 }
@@ -20,10 +22,10 @@ html[data-theme='dark'] {
 
 /* ---------- primary buttons ---------- */
 .btn--style-primary {
-  background: var(--ft-blue) !important;
-  border-color: var(--ft-blue) !important;
+  background: var(--ft-blue-btn) !important;
+  border-color: var(--ft-blue-btn) !important;
   color: #fff !important;
-  &:hover { background: var(--ft-blue-hover) !important; border-color: var(--ft-blue-hover) !important; }
+  &:hover { background: var(--ft-blue-btn-hover) !important; border-color: var(--ft-blue-btn-hover) !important; }
 }
 .btn--style-primary * { color: #fff !important; }
 .btn--style-primary svg .stroke { stroke: #fff !important; }
