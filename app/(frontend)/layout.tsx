@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import ToTop from "@/components/ToTop";
 import SiteFooter from "@/components/SiteFooter";
 import { getCategoryTree } from "@/lib/cms";
+import { getPopularPosts } from "@/lib/footer-posts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const tree = await getCategoryTree(); // menu + footer follow Dashboard -> Categories
+  // menu + footer follow Dashboard -> Categories; footer posts follow Dashboard -> Posts
+  const [tree, popularPosts] = await Promise.all([getCategoryTree(), getPopularPosts()]);
   return (
     <html lang="en">
       <head>
@@ -27,7 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="skip-link">Skip to content</a>
         <Header tree={tree} />
         <main id="main" tabIndex={-1}>{children}</main>
-        <SiteFooter tree={tree} />
+        <SiteFooter tree={tree} popularPosts={popularPosts} />
         <ToTop />
       </body>
     </html>

@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { sq } from "./bg";
 import NewsletterForm from "./NewsletterForm";
-import { laShow, mercedesInterior, trendingMore } from "@/data/posts";
 import type { Parent } from "@/lib/categories";
+import type { FooterPost } from "@/lib/footer-posts";
 
-const links = [["All", "/"], ["Apps", "/"], ["Business", "/"], ["Resources", "/"], ["Hi-Tech", "/"], ["About Us", "/#about"]];
+const links = [["Home", "/"], ["Latest News", "/#news"], ["Models", "/category/tesla-models"], ["Charging", "/category/charging-battery-tech"], ["About Us", "/#about"]];
 
 // Heading tags stay the same so the styling is unchanged; aria-level fixes the order for screen readers (h3 -> 4 -> 5, no skipped level).
-export default function SiteFooter({ tree }: { tree: Parent[] }) {
+export default function SiteFooter({ tree, popularPosts }: { tree: Parent[]; popularPosts: FooterPost[] }) {
   const cats: [string, string][] = tree.map((c) => [c.name, c.slug]);
   return (
     <footer className="sf">
@@ -26,11 +25,20 @@ export default function SiteFooter({ tree }: { tree: Parent[] }) {
         </div>
         <div>
           <h5 aria-level={4}><span>Popular</span> post</h5>
-          {[laShow, mercedesInterior, trendingMore[0]].map((p) => (
-            <article className="nl" key={p.slug}>
-              <Link href={`/post/${p.slug}`} className="thumb" style={sq(p)} aria-label={p.title} />
+          {popularPosts.map((p) => (
+            <article className="nl" key={p.id}>
+              <Link
+                href={`/post/${p.slug}`}
+                className="thumb"
+                aria-label={p.title}
+                style={{
+                  backgroundImage: p.image ? `url(${p.image})` : "linear-gradient(135deg,#1a1a1a,#e8490f)",
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }}
+              />
               <div>
-                <div className="nmeta"><b>{p.cat}</b> - {p.date}</div>
+                <div className="nmeta"><b>{p.category}</b> - {p.date}</div>
                 <h4 aria-level={5}><Link href={`/post/${p.slug}`}>{p.title}</Link></h4>
               </div>
             </article>
