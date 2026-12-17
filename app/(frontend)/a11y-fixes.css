@@ -96,3 +96,7 @@ body:has(.ad-sticky) .totop { bottom: 135px; }
 #reviews .bh .tabs > .on, #racing .bh .tabs > .on { color: #c2410c; }
 .pagerow > span { color: #5b6b7a; }
 .x:has(> span):has(> b) { background: #2563eb !important; }
+
+/* 10. Ads must never be wider than the screen */
+.ad-creative, .ad-native img { max-width: 100%; height: auto; }
+.ad-native { max-width: 100%; box-sizing: border-box; }
