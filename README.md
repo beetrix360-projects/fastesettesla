@@ -1,6 +1,6 @@
 # Fastest Tesla
 
-A car-news website with a built-in CMS. The public site is built with **Next.js 15** and **React 19**, the content lives in **MongoDB**, and editing is done through **Payload CMS 3** (Lexical rich-text editor). There is also a custom dashboard at `/dashboard` for day-to-day management (posts, categories, media, ads, users, permissions, settings).
+A car-news website with a built-in CMS. The public site is built with **Next.js 15** and **React 19**, the content lives in **MongoDB**, and editing is done through **Payload CMS 3** (Lexical rich-text editor). There is also a custom dashboard at `/dashboard` for day-to-day management (posts, categories, media, ads, subscribers, users, permissions, settings).
 
 ## Tech stack
 
@@ -10,7 +10,8 @@ A car-news website with a built-in CMS. The public site is built with **Next.js 
 | CMS / admin | Payload CMS 3.94 + Lexical editor |
 | Database | MongoDB (Atlas recommended) via `@payloadcms/db-mongodb` |
 | Images | `sharp` |
-| Tests | Vitest (unit), Python scripts (API / security) |
+| Email | Nodemailer via `@payloadcms/email-nodemailer` (SMTP, optional) |
+| Tests | Vitest (unit), Python scripts (API / security), Playwright (browser) |
 
 ## Features
 
@@ -19,6 +20,8 @@ A car-news website with a built-in CMS. The public site is built with **Next.js 
 - Categories managed from the database (two levels: main category and child)
 - Ads Manager with ad positions across the homepage, article and category pages. Formats: HTML code, image banner, video and native. Per-device sizes, padding, border and shadow, plus impression / click / close tracking
 - Site settings global (including an on/off switch for all ads)
+- Newsletter sign-up: the footer and article forms save addresses to the **Subscribers** collection (CSV export from the dashboard)
+- Footer "Popular Post" column follows the CMS (most viewed published posts); the "Popular Category" column follows Dashboard → Categories
 - Role-based access: **Admin**, **Editor**, **Author**
 - Two admin UIs: standard Payload editor at `/admin`, custom dashboard at `/dashboard`
 
@@ -58,6 +61,46 @@ npm run dev
 
 The seed creates the first user as **admin**: `admin@example.com` / `change-me-123`.
 
+## Environment variables
+
+Copy `.env.example` to `.env` (or `.env.local`; Next.js reads both and `.env.local` wins, which is handy for settings that only apply to your own computer). Never commit either file.
+
+| Variable | Needed | What it does |
+| --- | --- | --- |
+| `DATABASE_URI` | yes | MongoDB connection string |
+| `PAYLOAD_SECRET` | yes | Long random string used to sign logins and tokens |
+| `NEXT_PUBLIC_SITE_URL` | yes, at build time | Public address of the site, e.g. `https://example.com` (no trailing slash). Must be set when `npm run build` runs, because it is built into the pages. Used for canonical links, `sitemap.xml`, `robots.txt` and the link in password-reset emails. Defaults to `http://localhost:3000` |
+| `TRUST_PROXY` | behind a proxy | Set to `1` when the app runs behind your own reverse proxy such as nginx. The ad counters and the newsletter rate limit then use the visitor's real IP (the last `X-Forwarded-For` entry, added by your proxy). Leave unset when the app is reached directly, because that header can be faked. Without it behind a proxy, all visitors share one rate-limit bucket |
+| `SMTP_HOST` | for email | Switches email on. If it is empty the app still runs and emails are only written to the console |
+| `SMTP_PORT` | no | Default `587` |
+| `SMTP_SECURE` | no | Set to `1` (or `true`) for port 465 (implicit TLS). Leave empty for 587 |
+| `SMTP_USER` / `SMTP_PASS` | if your server needs login | SMTP credentials |
+| `EMAIL_FROM` / `EMAIL_FROM_NAME` | no | Sender address and name. Defaults: `no-reply@example.com` / `Fastest Tesla` |
+
+Email is currently used for password-reset messages.
+
+### Self-hosted MongoDB
+
+Atlas is not required. To use your own MongoDB (for example on the same server), point `DATABASE_URI` at it, e.g. `mongodb://127.0.0.1:27017/fastest-tesla`. Payload uses database transactions, so run MongoDB as a single-node replica set (start `mongod` with `--replSet rs0` and run `rs.initiate()` once) and add `?replicaSet=rs0` to the connection string. Back up the database and the `media/` folder together, because uploaded files are stored on disk, not in MongoDB.
+
+## Newsletter and Subscribers
+
+The sign-up forms (footer and article pages) send `POST /api/newsletter` with `{ email, source, website }`:
+
+- `email` is validated; an invalid address gets a `400` response.
+- `source` is free text (up to 40 characters) that records where the person signed up: `footer`, `article`, or `site` when not set.
+- `website` is a hidden honeypot field. Real visitors never fill it in; bots that do get an OK answer and nothing is saved.
+- At most 5 sign-ups per IP per minute (per server instance), then `429`.
+- An address that is already subscribed gets the same OK answer as a new one, so nobody can tell who is on the list.
+
+Addresses are saved in the **Subscribers** collection. Only admins and editors can see the list (`/dashboard/subscribers`), and `/dashboard/subscribers/export` downloads it as CSV. Visitors cannot write to the collection directly, only through the endpoint. Nothing is sent to an email provider yet.
+
+## Serving images behind nginx
+
+`docs/nginx-images.conf.example` is a sample nginx config to put in front of the app. It sends everything to the app with the real host, protocol and client IP passed along, allows image uploads up to 25 MB, and serves the demo pictures in `public/images/` straight from disk. Copy it and change the domain, certificate paths, project path and port. The example uses port `43301`, the one the staging deploy workflow uses, so change it if your app listens elsewhere. Set `TRUST_PROXY=1` when running behind it.
+
+Do not serve `/api/media/file/` from nginx and do not block `/api/`: uploaded pictures are delivered by the app itself at `/api/media/file/<name>`.
+
 
 ## Roles
 
@@ -75,13 +118,15 @@ app/
   (payload)/      Payload admin + REST/GraphQL API
   (dashboard)/    custom dashboard (/dashboard/*)
   api/ads/track/  ad impression / click / close tracking
-collections/      Posts, Categories, Media, Users, Ads
+  api/newsletter/ newsletter sign-up endpoint
+collections/      Posts, Categories, Media, Users, Ads, Subscribers
 globals/          SiteSettings
 components/       site, admin and dashboard UI components
 lib/              CMS queries, access control (roles), ads and category helpers
 data/             built-in demo posts and articles
 scripts/          seed, import and image scripts
-tests/            unit tests, API / security tests, manual checklist
+docs/             deployment examples (nginx)
+tests/            unit tests, API / security tests, browser (Playwright) tests, manual checklist
 public/images/    static site images
 media/            CMS uploads (git-ignored)
 payload.config.ts Payload + MongoDB configuration
@@ -133,7 +178,8 @@ Each run leaves test data (posts, users, categories) in the test database. That 
 | `test_08_media` | uploads, file-type and size limits, path traversal |
 | `test_09_tokens_settings` | API keys and site settings |
 
+Browser tests use Playwright (`tests/e2e`, config in `playwright.config.ts`) and the Chrome installed on your computer. They talk to `BASE_URL` (default `http://127.0.0.1:3100`), so start the app on that port, or set `BASE_URL`, then run `npx playwright test`. The same warning applies: use a throwaway database. The HTML report is written to `tests/e2e-report`.
+
 `tests/MANUAL_TESTS.md` is a checklist for things that need a browser (layout on desktop / tablet / phone, dashboard screens per role, behaviour when MongoDB is down).
 
 Known expected results: the `content-security-policy` header check fails while the policy is in Report-Only mode, and the "default seed password" check fails until the password is changed.
-

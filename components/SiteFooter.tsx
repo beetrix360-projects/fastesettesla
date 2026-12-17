@@ -13,7 +13,7 @@ export default function SiteFooter({ tree, popularPosts }: { tree: Parent[]; pop
       <div className="sf-top">
         <h3>Want more news like this?</h3>
         <p>Sign up to receive our weekly email newsletter and never miss an update!</p>
-        <NewsletterForm className="sf-form" />
+        <NewsletterForm className="sf-form" source="footer" />
       </div>
       <div className="sf-photo">
       <div className="wrap sf-cols">

@@ -63,7 +63,7 @@ function render(b: Block, k: number) {
         </figure>
       );
     case "newsletter":
-      return <Shadow key={k} className="anews"><h4 aria-level={3}>{b.title}</h4><NewsletterForm className="nlf nf-art" /></Shadow>;
+      return <Shadow key={k} className="anews"><h4 aria-level={3}>{b.title}</h4><NewsletterForm className="nlf nf-art" source="article" /></Shadow>;
   }
 }
 

@@ -1,4 +1,4 @@
-# Example only: adapt server_name, certificate paths and the port the app listens on (43300 here).
+# Example only: adapt server_name, certificate paths and the port the app listens on (43301 here, the port the staging deploy workflow uses).
 server {
     listen 443 ssl;
     server_name YOUR-DOMAIN;
@@ -8,7 +8,7 @@ server {
 
     # Everything goes to the app, with the real host and protocol passed along
     location / {
-        proxy_pass http://127.0.0.1:43300;     # plain http to the app is fine
+        proxy_pass http://127.0.0.1:43301;     # plain http to the app is fine
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -18,6 +18,6 @@ server {
 
     # Optional speed-up: demo pictures that really are files in public/ are served by nginx directly.
     location /images/ { root /PATH/TO/PROJECT/public; try_files $uri @app; expires 30d; }
-    location @app     { proxy_pass http://127.0.0.1:43300; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
+    location @app     { proxy_pass http://127.0.0.1:43301; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
 }
 # Do NOT serve /api/media/file/ from nginx and do NOT block /api/: uploaded pictures are delivered by the app at /api/media/file/<name>.
