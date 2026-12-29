@@ -1,8 +1,10 @@
 // Needs a THROWAWAY database: PIPELINE_TEST_DATABASE_URI=... npm run test:unit
 import crypto from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
+import example from '../pipeline/example-article.json'
 
 const URI = process.env.PIPELINE_TEST_DATABASE_URI
+const sha256 = (v: string) => crypto.createHash('sha256').update(v).digest('hex')
 
 describe.skipIf(!URI)('pipeline API with a database', () => {
   const slug = `pipeline-test-${Date.now()}`
@@ -15,6 +17,8 @@ describe.skipIf(!URI)('pipeline API with a database', () => {
     })
     const config = (await import('../../payload.config')).default
     payload = await (await import('payload')).getPayload({ config })
+    // On an empty database, wait for the indexes first, or the first write can fail with a lock timeout.
+    await Promise.all(Object.values(payload.db.collections).map((model: any) => model.init()))
     if (!(await payload.find({ collection: 'categories', where: { slug: { equals: 'automotive' } } })).docs.length)
       await payload.create({ collection: 'categories', data: { name: 'Automotive', slug: 'automotive' } })
     ;({ sign } = await import('../../lib/pipeline/v1/auth'))
@@ -75,6 +79,27 @@ describe.skipIf(!URI)('pipeline API with a database', () => {
     const live = await payload.find({ collection: 'posts', where: { slug: { equals: slug } }, overrideAccess: false })
     expect(live.docs[0].mm).toBeUndefined()
   }, 120_000)
+
+  it('keeps the example article byte for byte, also after an editor changes its ads', async () => {
+    const s = `${slug}-example`
+    const data: any = article('e1', 'Example', s)
+    const { bodyContent, keyTakeawaysContent, finalThoughtsContent } = example
+    Object.assign(data.article, { bodyContent, keyTakeawaysContent, finalThoughtsContent })
+    const made = await call(route.PUT, 'PUT', s, data)
+    expect(made.status).toBe(201)
+    const read = async () => (await call(route.GET, 'GET', s)).json
+    const before = await read()
+    expect(Object.fromEntries(Object.entries(before.content).map(([k, v]) => [k, sha256(v as string)]))).toEqual({
+      bodyContent: '67e79ffdaf4a8b90b7476ec56a516493b92c3cf18bc42a811c58db16fe5c7d55',
+      keyTakeawaysContent: 'b9eeca2923115953e3618cbba986cf01bd4e3d97d8e9b0dbedb917622e9ca8ad',
+      finalThoughtsContent: '68b68d5ee057e955bef21d8c3904e47b9e7da230e22ac56473f6c57506ea7519',
+    })
+    const user = await payload.create({ collection: 'users', data: { email: `${s}@example.com`, password: 'Temp-pass-12345', roles: ['editor'] } })
+    const as = { collection: 'posts', id: made.json.article_id, user: { ...user, collection: 'users' }, overrideAccess: false }
+    await payload.update({ ...as, data: { adOverrides: [{ slotId: 'article-sidebar-box', enabled: false }], _status: 'published' } })
+    expect(await read()).toEqual(before)
+    await expect(payload.update({ ...as, data: { title: 'Hand edit' } })).rejects.toThrow(/managed/)
+  }, 60_000)
 
   it('refuses a slug used by an editor', async () => {
     const mine = `${slug}-editor`

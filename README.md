@@ -87,6 +87,16 @@ Atlas is not required. To use your own MongoDB (for example on the same server),
 
 Signed API for the publishing service. Settings: `MM_PIPELINE_KEYS` (JSON `{"<key-id>":"<secret>"}`), `MM_PIPELINE_SITE_ID` and `PUBLIC_SITE_ORIGIN` (`https://` address, no trailing slash).
 
+Local testing (throwaway local database, replica set):
+
+```bash
+npm run seed
+node --env-file=.env tests/pipeline/setup-local.mjs        # categories and test ads
+npm run dev
+# second terminal; use your own made-up pair from MM_PIPELINE_KEYS
+MM_KEY_ID=local MM_SECRET=local-secret node tests/pipeline/site-check.mjs
+```
+
 ## Newsletter and Subscribers
 
 The sign-up forms (footer and article pages) send `POST /api/newsletter` with `{ email, source, website }`:
