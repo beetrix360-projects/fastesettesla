@@ -202,6 +202,16 @@ export interface Post {
         id?: string | null;
       }[]
     | null;
+  mmHeroUrl?: string | null;
+  mm?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -514,6 +524,8 @@ export interface PostsSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  mmHeroUrl?: T;
+  mm?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

@@ -59,7 +59,7 @@ npm run dev
 | http://localhost:3000/dashboard | Custom dashboard |
 | http://localhost:3000/admin | Payload admin (write posts, upload media, manage users) |
 
-The seed creates the first user as **admin**: `admin@example.com` / `change-me-123`.
+The seed creates the first user as **admin**. Set `SEED_EMAIL` and `SEED_PASSWORD` in your environment file first, or the seed stops with an error.
 
 ## Environment variables
 
@@ -82,6 +82,10 @@ Email is currently used for password-reset messages.
 ### Self-hosted MongoDB
 
 Atlas is not required. To use your own MongoDB (for example on the same server), point `DATABASE_URI` at it, e.g. `mongodb://127.0.0.1:27017/fastest-tesla`. Payload uses database transactions, so run MongoDB as a single-node replica set (start `mongod` with `--replSet rs0` and run `rs.initiate()` once) and add `?replicaSet=rs0` to the connection string. Back up the database and the `media/` folder together, because uploaded files are stored on disk, not in MongoDB.
+
+## MM-SITE-API-v1.0
+
+Signed API for the publishing service. Settings: `MM_PIPELINE_KEYS` (JSON `{"<key-id>":"<secret>"}`), `MM_PIPELINE_SITE_ID` and `PUBLIC_SITE_ORIGIN` (`https://` address, no trailing slash).
 
 ## Newsletter and Subscribers
 

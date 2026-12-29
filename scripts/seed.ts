@@ -13,10 +13,15 @@ const root = (...children: { type: string; version: number }[]) => ({
   root: { type: 'root', version: 1, direction: 'ltr' as const, format: '' as const, indent: 0, children },
 })
 
+const email = process.env.SEED_EMAIL
+const password = process.env.SEED_PASSWORD
+if (!email || !password) {
+  console.error('Set SEED_EMAIL and SEED_PASSWORD before running the seed.')
+  process.exit(1)
+}
+
 const payload = await getPayload({ config })
 
-const email = process.env.SEED_EMAIL || 'admin@example.com'
-const password = process.env.SEED_PASSWORD || 'change-me-123'
 const users = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1 })
 if (!users.docs.length) {
   // FIX: the first user must be an admin, otherwise a fresh install has nobody who can manage users, ads, categories or settings

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { APIError, type CollectionConfig, type FieldHook } from 'payload'
 import { hasRole, isEditor, isStaff } from '../lib/access'
 
@@ -31,6 +32,11 @@ function lexicalProblem(root: unknown): string | null {
   return null
 }
 
+// Articles sent by Agent 05 carry an "mm" object. Only the pipeline itself may change or delete them.
+const MANAGED = ['title', 'slug', 'category', 'author', 'excerpt', 'content', 'mmHeroUrl', 'publishedAt', 'featured', '_status']
+const managedError = () => new APIError('This article is managed by the Monetize Matrix pipeline.', 403, undefined, true)
+const comparable = (key: string, v: unknown) => (key === 'publishedAt' && v ? new Date(v as string).getTime() : (v ?? null))
+
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: 'Post', plural: 'Posts' },
@@ -53,6 +59,21 @@ export const Posts: CollectionConfig = {
         return data
       },
     ],
+    beforeChange: [
+      ({ data, originalDoc, context }) => {
+        if (originalDoc?.mm && context.mmPipeline !== true) {
+          const changed = MANAGED.some((k) => k in data && !isDeepStrictEqual(comparable(k, data[k]), comparable(k, originalDoc[k])))
+          if (changed) throw managedError()
+        }
+        return data
+      },
+    ],
+    beforeDelete: [
+      async ({ req, id }) => {
+        const post = (await req.payload.findByID({ collection: 'posts', id, depth: 0, draft: true, disableErrors: true, req })) as any
+        if (post?.mm) throw managedError()
+      },
+    ],
   },
   // Draft / Publish buttons. Only published posts are shown on the website.
   versions: { drafts: true },
@@ -65,6 +86,7 @@ export const Posts: CollectionConfig = {
       return hasRole(user, 'author') ? { createdBy: { equals: user.id } } : false
     },
     delete: isEditor,
+    readVersions: isStaff,
     read: ({ req: { user } }) => (user ? true : { _status: { equals: 'published' } }),
   },
   defaultSort: '-publishedAt',
@@ -146,5 +168,12 @@ export const Posts: CollectionConfig = {
       ],
     },
     { name: 'tags', type: 'array', fields: [{ name: 'tag', type: 'text', required: true }] },
+    { name: 'mmHeroUrl', type: 'text', admin: { hidden: true } }, // public: cards need it
+    {
+      name: 'mm',
+      type: 'json',
+      admin: { hidden: true },
+      access: { read: () => false, create: () => false, update: () => false }, // never in REST or GraphQL
+    },
   ],
 }
