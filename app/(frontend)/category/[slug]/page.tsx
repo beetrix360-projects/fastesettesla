@@ -27,7 +27,7 @@ const bg = (p: Post): CSSProperties => ({ "--h": p.hue, ...(pic(p.image) ? { bac
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const cat = findIn(await getCategoryTree(), (await params).slug);
-  return { title: cat ? `${cat.name} - Fastest Tesla` : "Category - Fastest Tesla", description: cat?.desc };
+  return { title: cat ? `${cat.name} - Fastest Tesla` : "Category - Fastest Tesla", description: cat?.desc, robots: { index: false, follow: true } };
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {

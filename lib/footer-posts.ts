@@ -23,8 +23,10 @@ export async function getPopularPosts(limit = 3): Promise<FooterPost[]> {
       collection: "posts",
       where: {
         _status: { equals: "published" },
-        heroImage: { exists: true }, // the footer shows thumbnails, so skip posts without a picture
-        or: [{ publishedAt: { less_than_equal: new Date().toISOString() } }, { publishedAt: { exists: false } }], // future publish date = scheduled, not live yet
+        and: [
+          { or: [{ heroImage: { exists: true } }, { mmHeroUrl: { exists: true } }] }, // the footer shows thumbnails, so skip posts without a picture
+          { or: [{ publishedAt: { less_than_equal: new Date().toISOString() } }, { publishedAt: { exists: false } }] }, // future publish date = scheduled, not live yet
+        ],
       },
       sort: ["-views", "-publishedAt"],
       limit,
@@ -42,7 +44,7 @@ export async function getPopularPosts(limit = 3): Promise<FooterPost[]> {
       date: p.publishedAt
         ? new Date(p.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
         : "",
-      image: typeof p.heroImage === "object" && p.heroImage?.url ? p.heroImage.url : null,
+      image: p.mmHeroUrl || (typeof p.heroImage === "object" && p.heroImage?.url ? p.heroImage.url : null),
     }));
   } catch (e) {
     console.error("[footer] could not load popular posts:", e);

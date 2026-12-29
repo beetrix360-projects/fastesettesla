@@ -45,7 +45,7 @@ const mediaUrl = (m: CmsPost["heroImage"]): { url?: string; alt?: string } => {
 export type CmsListPost = Post & { featured?: boolean; iso?: string };
 
 function toPost(d: CmsPost): CmsListPost {
-  const url = mediaUrl(d.heroImage).url ?? fallbackFor(d.slug);
+  const url = d.mmHeroUrl || mediaUrl(d.heroImage).url || fallbackFor(d.slug);
   return {
     slug: d.slug,
     title: d.title,
@@ -188,7 +188,7 @@ function toBlocks(root: unknown): Block[] {
   return out;
 }
 
-const crumbsFor = (cat: string, tree: Parent[]): [string, string][] => {
+export const crumbsFor = (cat: string, tree: Parent[]): [string, string][] => {
   const par = parentIn(tree, cat);
   if (!par) return [["News", "/#news"]];
   const slug = (n: string) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -236,4 +236,13 @@ export async function bumpViews(slug: string) {
   } catch (e) {
     console.error("[cms] views not counted:", e);
   }
+}
+
+/** A published pipeline article with its "mm" data, or null. Database errors are passed on. */
+export async function getPipelineData(slug: string) {
+  const payload = await getPayload({ config });
+  const r = await payload.find({ collection: "posts", where: { slug: { equals: slug }, _status: { equals: "published" } }, limit: 1, depth: 0, draft: false });
+  const doc = r.docs[0];
+  if (!doc?.mm) return null;
+  return { mm: doc.mm as any, tagList: (doc.tags ?? []).map((t) => t.tag) };
 }
