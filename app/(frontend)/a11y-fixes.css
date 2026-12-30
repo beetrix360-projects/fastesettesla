@@ -100,3 +100,7 @@ body:has(.ad-sticky) .totop { bottom: 135px; }
 /* 10. Ads must never be wider than the screen */
 .ad-creative, .ad-native img { max-width: 100%; height: auto; }
 .ad-native { max-width: 100%; box-sizing: border-box; }
+
+/* Agent 05 article: readable tags, visible focus on media controls */
+.atags span { color: #4b5563; }
+video:focus, video:focus-within, audio:focus, audio:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
