@@ -53,7 +53,7 @@ export default function CategoriesTable({ rows, parents, canEdit, save, remove }
     e.preventDefault()
     if (!form) return
     start(async () => {
-      const r = await save({ id: form.id || undefined, name: form.name, slug: form.slug, color: form.color, parent: null, description: form.description })
+      const r = await save({ id: form.id || undefined, name: form.name, slug: form.slug, color: form.color, parent: form.parent || null, description: form.description })
       if (!r.ok) return setErr(r.error || 'Could not save')
       setMsg(form.id ? 'Category updated' : 'Category created'); setForm(null); router.refresh()
     })
@@ -143,8 +143,14 @@ export default function CategoriesTable({ rows, parents, canEdit, save, remove }
         <div className="d-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) setForm(null) }}>
           <form className="d-dialog" onSubmit={submit}>
             <h2>{form.id ? 'Edit category' : 'New category'}</h2>
-            <p className="d-muted">{form.id ? 'Renaming a category moves its posts with it.' : 'Add a main category.'}</p>
+            <p className="d-muted">{form.id ? 'Renaming a category moves its posts with it.' : 'Choose a parent to make a subcategory.'}</p>
             <label>Name<input required autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Model 3" /></label>
+            {!form.id && (
+              <label>Parent<select value={form.parent} onChange={(e) => setForm({ ...form, parent: e.target.value })}>
+                <option value="">None (main category)</option>
+                {parents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select></label>
+            )}
             <label>Slug<input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="Generated from the name if empty" /></label>
             <div className="d-fieldrow">
               <span>Color</span>

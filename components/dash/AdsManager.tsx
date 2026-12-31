@@ -71,25 +71,7 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
         <Link className="d-btn d-btn--white" href="/dashboard/settings"><I n="cog" /> Settings</Link></div>
       <div className="d-segs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setPage(0) }}>{l}</button>)}</div>
 
-      {tab === 'article' && (
-        <>
-          <p className="d-muted">Configure article-specific ad overrides. Select an article below to manage its custom ad placements.</p>
-          {articleSlots.length === 0 && <div className="d-card d-empty">No article-page ad positions yet. Add one with “Add ad position” (page: Article Page).</div>}
-          <div className="d-bar"><div className="d-field d-field--wide"><I n="search" /><input value={aq} onChange={(e) => { setAq(e.target.value); setPage(0) }} placeholder="Search articles by title or slug..." /></div></div>
-          {arts.slice(cur * PER, cur * PER + PER).map((a) => (
-            <div className="d-ad d-art" key={a.id}>
-              <div><h3>{a.title}</h3><p>{a.slug} • {a.date}</p>
-                <span className={a.overrides.length ? 'd-tag d-tag--on' : 'd-tag'}>{a.overrides.length ? `${a.overrides.length} overrides` : 'Site-wide defaults'}</span></div>
-              {canEdit && articleSlots.length > 0 && <button className="d-btn d-btn--ghost" onClick={() => openArt(a)}><I n="edit" size={13} /> Edit</button>}
-            </div>
-          ))}
-          {arts.length === 0 && <div className="d-card d-empty">No articles found.</div>}
-          <div className="d-foot"><span>Page {cur + 1} of {pages} ({arts.length} total articles)</span>
-            <div className="d-pager"><button disabled={cur === 0} onClick={() => setPage(cur - 1)}>‹ Previous</button><button disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>Next ›</button></div></div>
-        </>
-      )}
-
-      {tab !== 'article' && (
+      {(
         <>
       <p className="d-muted">Ad placements on {label === 'Homepage' ? 'the main homepage' : label === 'Category Page' ? 'category listing pages' : `the ${label.toLowerCase()}`}</p>
           {shown.length === 0 && <div className="d-card d-empty">No ad positions here yet. Add one with “Add ad position”.</div>}
@@ -116,6 +98,24 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
               </div>
             )
           })}
+        </>
+      )}
+
+      {tab === 'article' && (
+        <>
+          <p className="d-muted">Configure article-specific ad overrides. Select an article below to manage its custom ad placements.</p>
+          {articleSlots.length === 0 && <div className="d-card d-empty">No article-page ad positions yet. Add one with “Add ad position” (page: Article Page).</div>}
+          <div className="d-bar"><div className="d-field d-field--wide"><I n="search" /><input value={aq} onChange={(e) => { setAq(e.target.value); setPage(0) }} placeholder="Search articles by title or slug..." /></div></div>
+          {arts.slice(cur * PER, cur * PER + PER).map((a) => (
+            <div className="d-ad d-art" key={a.id}>
+              <div><h3>{a.title}</h3><p>{a.slug} • {a.date}</p>
+                <span className={a.overrides.length ? 'd-tag d-tag--on' : 'd-tag'}>{a.overrides.length ? `${a.overrides.length} overrides` : 'Site-wide defaults'}</span></div>
+              {canEdit && articleSlots.length > 0 && <button className="d-btn d-btn--ghost" onClick={() => openArt(a)}><I n="edit" size={13} /> Edit</button>}
+            </div>
+          ))}
+          {arts.length === 0 && <div className="d-card d-empty">No articles found.</div>}
+          <div className="d-foot"><span>Page {cur + 1} of {pages} ({arts.length} total articles)</span>
+            <div className="d-pager"><button disabled={cur === 0} onClick={() => setPage(cur - 1)}>‹ Previous</button><button disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>Next ›</button></div></div>
         </>
       )}
 
